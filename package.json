@@ -1,0 +1,103 @@
+{
+  "name": "suremanager",
+  "productName": "SureManager",
+  "version": "1.0.0",
+  "description": "Project management and task allocation desktop application for small teams",
+  "main": "dist/electron/main/index.js",
+  "scripts": {
+    "start": "electron-forge start",
+    "package": "electron-forge package",
+    "make": "electron-forge make",
+    "publish": "electron-forge publish",
+    "lint": "eslint --ext .ts,.tsx .",
+    "build:renderer": "webpack --config webpack.renderer.config.js",
+    "build:main": "tsc -p tsconfig.main.json",
+    "dev": "node start-dev.js",
+    "dev:renderer": "webpack serve --config webpack.renderer.config.js",
+    "dev:main": "tsc -p tsconfig.main.json --watch",
+    "dev:electron": "wait-on http://localhost:3000 && electron ./dist/electron/main/index.js",
+    "typecheck": "tsc --noEmit",
+
+    "server:dev": "cd server && npm run dev",
+    "server:build": "cd server && npm run build",
+    "server:start": "cd server && npm run start",
+
+    "web:dev": "npm run dev:renderer",
+    "web:build": "npm run build:renderer",
+    "web:build:prod": "webpack --config webpack.production.config.js",
+    "data:export": "node scripts/export-data.js",
+    "data:import": "node scripts/import-data.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@electron-forge/cli": "^7.6.0",
+    "@electron-forge/maker-deb": "^7.6.0",
+    "@electron-forge/maker-dmg": "^7.6.0",
+    "@electron-forge/maker-rpm": "^7.6.0",
+    "@electron-forge/maker-squirrel": "^7.6.0",
+    "@electron-forge/maker-zip": "^7.6.0",
+    "@tailwindcss/postcss": "^4.3.0",
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "@types/uuid": "^10.0.0",
+    "autoprefixer": "^10.5.0",
+    "concurrently": "^10.0.3",
+    "css-loader": "^7.1.4",
+    "electron": "^33.3.1",
+    "postcss": "^8.5.15",
+    "postcss-loader": "^8.2.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "style-loader": "^4.0.0",
+    "tailwindcss": "^4.3.0",
+    "ts-loader": "^9.6.0",
+    "typescript": "^5.7.3",
+    "wait-on": "^9.0.10",
+    "webpack": "^5.107.2",
+    "webpack-cli": "^7.0.3",
+    "webpack-dev-server": "^5.2.4"
+  },
+  "config": {
+    "forge": {
+      "packagerConfig": {
+        "name": "SureManager",
+        "executableName": "SureManager",
+        "icon": "./assets/icon",
+        "asar": true,
+        "extraResource": [
+          "./assets"
+        ]
+      },
+      "makers": [
+        {
+          "name": "@electron-forge/maker-squirrel",
+          "config": {
+            "name": "SureManager"
+          }
+        },
+        {
+          "name": "@electron-forge/maker-zip",
+          "platforms": [
+            "darwin"
+          ]
+        },
+        {
+          "name": "@electron-forge/maker-deb",
+          "config": {}
+        },
+        {
+          "name": "@electron-forge/maker-rpm",
+          "config": {}
+        }
+      ]
+    }
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.10.0",
+    "recharts": "^3.8.1",
+    "uuid": "^14.0.0"
+  }
+}
