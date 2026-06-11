@@ -78,7 +78,11 @@ class ApiClient {
 
   // Employees
   async getEmployees(params?: { sort?: string; order?: string; status?: string }) {
-    const query = new URLSearchParams(params as any).toString();
+    const searchParams = new URLSearchParams();
+    if (params.sort) searchParams.set('sort', params.sort);
+    if (params.order) searchParams.set('order', params.order);
+    if (params.status) searchParams.set('status', params.status);
+    const query = searchParams.toString();
     return this.request<any[]>(`/employees${query ? '?' + query : ''}`);
   }
 
