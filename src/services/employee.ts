@@ -2,8 +2,8 @@ import { Employee, EmployeeFormData } from '../types';
 import api from '../services/api';
 
 class EmployeeService {
-  async getAll(sortField: string = 'created_at', sortOrder: 'ASC' | 'DESC' = 'DESC', status: 'all' | 'active' | 'inactive' = 'active'): Promise<Employee[]> {
-    return api.getEmployees({ sort: sortField, order: sortOrder, status });
+  async getAll(sortField: string = 'created_at', sortOrder: 'ASC' | 'DESC' = 'DESC'): Promise<Employee[]> {
+    return api.getEmployees({ sort: sortField, order: sortOrder });
   }
 
   async getById(id: number): Promise<Employee | null> {
@@ -26,8 +26,8 @@ class EmployeeService {
     return api.deleteEmployee(id);
   }
 
-  async search(keyword: string, sortField: string = 'created_at', sortOrder: 'ASC' | 'DESC' = 'DESC', status: 'all' | 'active' | 'inactive' = 'active'): Promise<Employee[]> {
-    const employees = await api.getEmployees({ sort: sortField, order: sortOrder, status });
+  async search(keyword: string, sortField: string = 'created_at', sortOrder: 'ASC' | 'DESC' = 'DESC'): Promise<Employee[]> {
+    const employees = await api.getEmployees({ sort: sortField, order: sortOrder });
     const lowerKeyword = keyword.toLowerCase();
     return employees.filter(e =>
       e.name?.toLowerCase().includes(lowerKeyword) ||
@@ -37,7 +37,7 @@ class EmployeeService {
   }
 
   async getByRole(role: string): Promise<Employee[]> {
-    const employees = await api.getEmployees({ status: 'active' });
+    const employees = await api.getEmployees();
     return employees.filter(e => e.role === role);
   }
 
