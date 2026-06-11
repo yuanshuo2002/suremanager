@@ -1,14 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { Card, Button, Modal, Input, Select, TextArea, Badge, Table, TableRow, TableCell, SearchInput, EmptyState, Spinner, ConfirmDialog } from '../../components/common';
 import { employeeService } from '../../services/employee';
-import { ROLE_OPTIONS, EXPERIENCE_LEVEL_OPTIONS, DEPARTMENT_OPTIONS, EMPLOYEE_SORT_OPTIONS, EMPLOYEE_STATUS_OPTIONS, Employee, EmployeeFormData } from '../../types';
+import { ROLE_OPTIONS, EXPERIENCE_LEVEL_OPTIONS, DEPARTMENT_OPTIONS, EMPLOYEE_SORT_OPTIONS, Employee, EmployeeFormData } from '../../types';
 
 export const Employees: React.FC = () => {
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchKeyword, setSearchKeyword] = useState('');
   const [sortValue, setSortValue] = useState('created_at_DESC');
-  const [statusFilter, setStatusFilter] = useState<'active' | 'inactive' | 'all'>('active');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
@@ -42,8 +41,8 @@ export const Employees: React.FC = () => {
       const { field, order } = getSortParams(sortValue);
       const keyword = searchKeyword.trim() || undefined;
       const data = keyword
-        ? await employeeService.search(keyword, field, order, statusFilter)
-        : await employeeService.getAll(field, order, statusFilter);
+        ? await employeeService.search(keyword, field, order)
+        : await employeeService.getAll(field, order);
       setEmployees(data);
     } catch (error) {
       console.error('Failed to load employees:', error);
@@ -57,7 +56,7 @@ export const Employees: React.FC = () => {
     const trimmed = keyword.trim();
     if (trimmed) {
       const { field, order } = getSortParams(sortValue);
-      const results = await employeeService.search(trimmed, field, order, statusFilter);
+      const results = await employeeService.search(trimmed, field, order);
       setEmployees(results);
     } else {
       loadEmployees();
@@ -66,11 +65,6 @@ export const Employees: React.FC = () => {
 
   const handleSortChange = (value: string) => {
     setSortValue(value);
-    loadEmployees();
-  };
-
-  const handleStatusChange = (value: 'active' | 'inactive' | 'all') => {
-    setStatusFilter(value);
     loadEmployees();
   };
 
@@ -130,12 +124,7 @@ export const Employees: React.FC = () => {
     if (selectedEmployee) {
       try {
         await employeeService.delete(selectedEmployee.id);
-        // 根据当前筛选状态决定是否从列表中移除
-        if (statusFilter !== 'inactive') {
-          setEmployees(employees.filter((e) => e.id !== selectedEmployee.id));
-        } else {
-          setEmployees(employees.map((e) => e.id === selectedEmployee.id ? { ...e, is_active: 0 } : e));
-        }
+        setEmployees(employees.filter((e) => e.id !== selectedEmployee.id));
         setIsDeleteDialogOpen(false);
         setSelectedEmployee(null);
       } catch (error) {
@@ -181,14 +170,6 @@ export const Employees: React.FC = () => {
       <div className="filters-bar">
         <SearchInput value={searchKeyword} onChange={handleSearch} placeholder="搜索员工姓名、邮箱、工号..." />
         <div className="flex items-center gap-2 ml-auto">
-          <span className="text-sm text-gray-500">状态:</span>
-          <select value={statusFilter} onChange={(e) => handleStatusChange(e.target.value as 'active' | 'inactive' | 'all')} className="filter-select">
-            {EMPLOYEE_STATUS_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>{opt.label}</option>
-            ))}
-          </select>
-        </div>
-        <div className="flex items-center gap-2">
           <span className="text-sm text-gray-500">排序:</span>
           <select value={sortValue} onChange={(e) => handleSortChange(e.target.value)} className="filter-select">
             {EMPLOYEE_SORT_OPTIONS.map((opt) => (

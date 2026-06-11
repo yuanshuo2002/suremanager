@@ -37,9 +37,16 @@ router.get('/', (req: AuthRequest, res: Response) => {
   const field = allowedFields.includes(sort) ? sort : 'created_at';
   const sortOrder = order === 'ASC' ? 'ASC' : 'DESC';
 
+  // 状态筛选逻辑 - 使用 else if 确保互斥
   let whereClause = '1=1';
-  if (status === 'active') whereClause = 'is_active = 1';
-  if (status === 'inactive') whereClause = 'is_active = 0';
+  if (status === 'active') {
+    whereClause = 'is_active = 1';
+  } else if (status === 'inactive') {
+    whereClause = 'is_active = 0';
+  }
+  // else: status === 'all' 或其他值，whereClause 保持 '1=1'
+
+  console.log(`[员工查询] 收到 status="${status}" → WHERE ${whereClause}`);
 
   try {
     const employees = database.all(
